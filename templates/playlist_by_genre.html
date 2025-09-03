@@ -1,0 +1,145 @@
+{% extends 'advancdplay.html' %}
+{% block title %}{{ genre.name }} Playlist{% endblock %}
+
+{% block content %}
+<style>
+      /* --- Global Music Player Styles --- */
+#rotatingImage {
+  width: 120px;
+  height: 100px;
+  border-radius: 6px;
+  animation: rotate 10s linear infinite;
+  object-fit: cover;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+
+.song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-bottom: 100px;
+  max-width: 60%;
+  margin: 20px auto;
+}
+.song-item {
+  display: flex;
+  align-items: center;
+  background: #1e1e1e;
+  padding: 12px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: white;
+  transition: background 0.3s;
+  position: relative;
+}
+.song-item:hover {
+  background: #333;
+}
+.song-item img {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-right: 15px;
+}
+.song-info {
+  flex-grow: 1;
+}
+.song-title {
+  font-size: 16px;
+  font-weight: bold;
+}
+.song-artist {
+  font-size: 14px;
+  color: #aaa;
+}
+.song-duration {
+  font-size: 14px;
+  color: #ccc;
+}
+.song-item.active {
+  background: #444;
+  border: 1px solid #888;
+}
+.like-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: white;
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+</style>
+
+
+  <h2 style="padding: 40px 20px;">{{ genre.name }} Playlist</h2>
+
+  <div class="song-list">
+    {% for song in songs %}
+    <div class="song-item" data-song-id="{{ song.id }}" onclick="playInGlobalPlayer(
+        '{{ song.audio_file.url }}',
+        '{{ song.title|escapejs }}',
+        '{{ song.artist|escapejs }}',
+        '{{ song.cover_image.url }}'
+      )">
+      <img src="{{ song.cover_image.url }}" alt="{{ song.title }}">
+      <div class="song-info">
+        <div class="song-title">{{ song.title }}</div>
+        <div class="song-artist">{{ song.artist }}</div>
+        <div class="song-duration">{{ song.duration }}</div>
+      </div>
+
+      <!-- Like Button -->
+      <button class="like-btn" aria-label="Like Button"
+        data-liked="{% if user in song.liked_by.all %}true{% else %}false{% endif %}">
+        {% if user in song.liked_by.all %}
+          ❤️
+        {% else %}
+          🤍
+        {% endif %}
+      </button>
+    </div>
+    {% empty %}
+    <p style="color: white;">No songs available in this genre.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+const csrftoken = '{{ csrf_token }}';
+
+document.querySelectorAll('.like-btn').forEach(button => {
+  button.addEventListener('click', e => {
+    e.stopPropagation();
+    const songDiv = button.closest('.song-item');
+    const songId = songDiv.getAttribute('data-song-id');
+
+    fetch(`/toggle_like_song/${songId}/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': csrftoken,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'success') {
+        button.textContent = data.liked ? '❤️' : '🤍';
+        button.dataset.liked = data.liked ? 'true' : 'false';
+      } else {
+        alert(data.message || 'Failed to toggle like');
+      }
+    })
+    .catch(() => alert('Error toggling like'));
+  });
+});
+</script>
+{% endblock %}

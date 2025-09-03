@@ -1,0 +1,3 @@
+django
+mutagen
+social-auth-app-django

@@ -1,0 +1,280 @@
+<!-- TOP AREA UNCHANGED -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+      * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      font-family: 'Outfit', sans-serif;
+      background: url("{% static 'pymusic1.png' %}") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(10, 10, 25, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 0;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .register-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(25px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      border-radius: 24px;
+      padding: 50px 40px;
+      width: 500px;
+      color: #fff;
+      animation: pop-in 0.7s ease-out;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    h2 {
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 25px;
+      color: #ffffff;
+    }
+
+    .profile-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .profile-label {
+      cursor: pointer;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid #28c76f;
+      box-shadow: 0 0 10px #28c76f;
+      transition: transform 0.3s ease;
+    }
+
+    .profile-label:hover {
+      transform: scale(1.05);
+    }
+
+    .profile-label img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .profile-container input[type="file"] {
+      display: none;
+    }
+
+    form label {
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #e0e0e0;
+    }
+
+    form input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    form input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 2px #28c76f;
+    }
+
+    button {
+      margin-top: 30px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #28c76f, #1abc9c);
+      color: white;
+      box-shadow: 0 6px 18px rgba(40, 199, 111, 0.35);
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #20b36b, #0fa88c);
+      transform: translateY(-2px);
+    }
+
+    .google-btn {
+      margin-top: 20px;
+      text-align: center;
+      display: block;
+      background-color: #4285F4;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: bold;
+      color: white;
+      text-decoration: none;
+      transition: background-color 0.3s;
+    }
+
+    .google-btn:hover {
+      background-color: #3367D6;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .login-link a {
+      color: #28c76f;
+      text-decoration: none;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <audio autoplay loop>
+    <source src="{% static 'login_bg_music.mp3' %}" type="audio/mpeg">
+  </audio>
+
+  <div class="register-card">
+    <h2>Create Your Account</h2>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="profile-container">
+        <label for="id_profile_image" class="profile-label">
+          <img id="profilePreview" src="{% static 'default-avatar.png' %}" alt="Your Profile">
+          <!-- Move the file input inside the label and hook onchange -->
+          <input type="file" name="profile_image" id="id_profile_image" onchange="previewProfile(event)">
+        </label>
+      </div>
+
+      <label for="id_username">Username</label>
+      {{ form.username }}
+
+      <label for="id_email">Email</label>
+      {{ form.email }}
+
+      <label for="id_password1">Password</label>
+      {{ form.password1 }}
+
+      <label for="id_password2">Confirm Password</label>
+      {{ form.password2 }}
+
+      <button type="submit">Register</button>
+    </form>
+
+    <a href="{% url 'social:begin' 'google-oauth2' %}" class="google-btn">Sign in with Google</a>
+
+    <div class="login-link">
+      Already have an account? <a href="{% url 'login' %}">Login here</a>.
+    </div>
+  </div>
+
+  <script>
+    function previewProfile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const preview = document.getElementById('profilePreview');
+        if (preview) {
+          preview.src = e.target.result;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Emoji animation script
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const symbols = ["🎵", "🎸", "🎧", "🎷", "🎹", "🥁", "🎺", "🎤"];
+    let particles = [];
+
+    for (let i = 0; i < 50; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        speedX: Math.random() * 0.5 - 0.25,
+        speedY: Math.random() * 0.5 - 0.25,
+        symbol: symbols[Math.floor(Math.random() * symbols.length)],
+        size: Math.random() * 18 + 18
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(p => {
+        ctx.font = `${p.size}px serif`;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.fillText(p.symbol, p.x, p.y);
+
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+      });
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+  </script>
+</body>
+</html>

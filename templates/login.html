@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      height: 100vh;
+      background: url("{% static 'pymusic1.png' %}") no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Outfit', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 25, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 0;
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 500px;
+      padding: 50px 40px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(25px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      color: #fff;
+      animation: pop-in 0.7s ease-out;
+    }
+
+    @keyframes pop-in {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .login-card h2 {
+      text-align: center;
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 35px;
+      color: #ffffff;
+    }
+
+    form label {
+      display: block;
+      margin-bottom: 8px;
+      margin-top: 20px;
+      font-weight: 600;
+      color: #e0e0e0;
+    }
+
+    form input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    form input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 2px #28c76f;
+    }
+
+    .error {
+      color: #ff4d6d;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .btn {
+  padding: 1rem 4rem;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  font-weight: 700;
+  background: transparent;
+  color: #18d25f;
+  border-radius: 0.5rem;
+  border-bottom: 2px solid #18d25f;
+  border-right: 2px solid #18d25f;
+  border-top: 2px solid rgba(9, 199, 251, 0.7);
+  border-left: 2px solid rgba(9, 199, 251, 0.7);
+  transition-duration: 1s;
+  transition-property: border-top, border-left, border-bottom, border-right,
+    box-shadow, transform;
+  cursor: pointer;
+  outline: none;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  text-decoration: none;
+  backdrop-filter: blur(2px);
+}
+
+.btn:hover {
+  border-top: 2px solid #18d25f;
+  border-left: 2px solid #18d25f;
+  border-bottom: 2px solid rgba(9, 199, 251, 0.7);
+  border-right: 2px solid rgba(9, 199, 251, 0.7);
+  box-shadow:
+    rgba(9, 199, 251, 0.4) 5px 5px,
+    rgba(9, 199, 251, 0.3) 10px 10px,
+    rgba(9, 199, 251, 0.2) 15px 15px;
+  transform: translateY(-2px);
+}
+
+
+    .signup-link {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 15px;
+    }
+
+    .signup-link a {
+      color: #28c76f;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+
+    .social-btns {
+      margin-top: 25px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .social-btns a {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      background-color: #4285F4;
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.3s ease;
+    }
+
+    .social-btns a:hover {
+      background-color: #3367D6;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <audio autoplay loop>
+    <source src="{% static 'login_bg_music.mp3' %}" type="audio/mpeg">
+  </audio>
+
+  <div class="login-card">
+    <h2>Welcome Back</h2>
+
+
+  
+   <div class="form-container" role="main" aria-labelledby="login-title">
+        <h2 id="login-title">Login</h2>
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="Enter your username" required autocomplete="username" autofocus />
+            {% if form.username.errors %}
+                <p class="error">{{ form.username.errors.0 }}</p>
+            {% endif %}
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+            {% if form.password.errors %}
+                <p class="error">{{ form.password.errors.0 }}</p>
+            {% endif %}
+
+           <button type="submit" class="btn">Login</button>
+
+        </form>
+
+    <div class="social-btns">
+      <a href="{% url 'social:begin' 'google-oauth2' %}">Sign in with Google</a>
+    </div>
+
+    <div class="signup-link">
+      Don't have an account? <a href="{% url 'register' %}">Create one</a>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+    for (let i = 0; i < 100; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 2 + 1,
+        speedX: Math.random() * 0.5 - 0.25,
+        speedY: Math.random() * 0.5 - 0.25
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+  </script>
+</body>
+</html>

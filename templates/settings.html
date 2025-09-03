@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings | Music App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .settings-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 650px;
+      width: 100%;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .settings-card h2 {
+      text-align: center;
+      color: #4a90e2;
+      font-size: 32px;
+      margin-bottom: 35px;
+    }
+
+    .section {
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 20px;
+    }
+
+    .section h3 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #ccc;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .item label {
+      font-weight: 500;
+    }
+
+    .btn {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #3b7bd1;
+    }
+
+    .btn-danger {
+      background: #e74c3c;
+    }
+
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+
+    .theme-select {
+      background: #1e1e2e;
+      border: 1px solid #4a90e2;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 25px;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .back-link a {
+      color: #4a90e2;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="settings-card">
+    <h2>⚙️ Account Settings</h2>
+
+    <div class="section">
+      <h3>Profile</h3>
+      <div class="item"><label>Username:</label><span>{{ request.user.username }}</span></div>
+      <div class="item"><label>Email:</label><span>{{ request.user.email }}</span></div>
+      <a href="#" class="btn">Edit Profile</a>
+    </div>
+
+    <div class="section">
+      <h3>Playback</h3>
+      <div class="item"><label>Autoplay:</label><input type="checkbox" id="autoplay" checked></div>
+      <div class="item"><label>High Quality Audio:</label><input type="checkbox" id="hq-audio"></div>
+    </div>
+
+    <div class="section">
+      <h3>Theme</h3>
+      <div class="item">
+        <label for="theme">Choose Theme:</label>
+        <select class="theme-select" id="theme">
+          <option>System Default</option>
+          <option>Dark</option>
+          <option>Light</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 style="color: #e74c3c;">Danger Zone</h3>
+      <button class="btn btn-danger">Delete Account</button>
+    </div>
+
+    <div class="back-link">
+      <span>🎵 <a href="{% url 'musicplayer' %}">Back to Music</a></span>
+    </div>
+  </div>
+
+</body>
+</html>

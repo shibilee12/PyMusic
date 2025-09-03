@@ -1,0 +1,24 @@
+
+<div class="search-wrapper">
+  <form method="GET" action="{% url 'spotisearch' %}" class="search-form-glass">
+    <div class="search-icon">🔍</div>
+    <input type="text" name="q" value="{{ query }}" class="search-input-glass" placeholder="Search genres or songs...">
+  </form>
+</div>
+<h2>Search Results for "{{ query }}"</h2>
+{% for track in results %}
+  <div>
+    <h3>{{ track.name }} - {{ track.artist }}</h3>
+    {% if track.cover %}
+      <img src="{{ track.cover }}" width="100">
+    {% endif %}
+    {% if track.preview_url %}
+      <audio controls>
+        <source src="{{ track.preview_url }}" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+    {% endif %}
+  </div>
+{% empty %}
+  <p>No results found.</p>
+{% endfor %}

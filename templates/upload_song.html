@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin | Upload Songs</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #121212;
+      color: #f1f1f1;
+      padding: 40px;
+    }
+
+    h2 {
+      color: #ffffff;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #444;
+      padding-bottom: 5px;
+    }
+
+    form {
+      background-color: #1e1e1e;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 40px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+      border: none;
+      border-radius: 5px;
+      background-color: #2b2b2b;
+      color: #f1f1f1;
+      font-size: 16px;
+    }
+
+    input[type="text"]:focus,
+    input[type="file"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      background-color: #3a3a3a;
+    }
+
+    button {
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      color: #fff;
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #8341ef, #3965f6);
+    }
+
+    .song-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .song-list li {
+      background-color: #1b1b1b;
+      margin-bottom: 15px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .song-info {
+      font-size: 18px;
+      font-weight: 500;
+      color: #e0e0e0;
+    }
+
+    .delete-form {
+      margin: 0;
+    }
+
+    .delete-form button {
+      background: linear-gradient(to right, #ff416c, #ff4b2b);
+      padding: 8px 18px;
+      font-size: 14px;
+    }
+
+    .delete-form button:hover {
+      background: linear-gradient(to right, #ff6f61, #ff6f47);
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Upload a New Song</h2>
+  <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Upload</button>
+  </form>
+  <a href="{% url 'musicplayer' %}"><button><img src="/static/homew.png" alt=""></button></a>
+
+  <h2>Uploaded Songs</h2>
+  <ul class="song-list">
+    {% for song in songs %}
+      <li>
+        <span class="song-info">{{ song.title }} by {{ song.artist }}</span>
+        <form action="{% url 'delete_song' song.id %}" method="post" class="delete-form">
+          {% csrf_token %}
+          <button type="submit">Delete</button>
+        </form>
+      </li>
+    {% empty %}
+      <li>No songs uploaded yet.</li>
+    {% endfor %}
+  </ul>
+
+</body>
+</html>

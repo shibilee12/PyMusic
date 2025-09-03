@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MusicHome</title>
+   <link rel="stylesheet" href="{% static 'musicman/css/style.css' %}" />
+    {% block extra_css %}{% endblock %}
+    <style>
+body {
+  background-image: url("{% static 'mainbackground.jpg' %}");
+}
+</style>
+
+</head>
+<body>
+   <main>
+      <nav class="main-menu">
+        <div>
+          <div class="user-info">
+            <a href="{% url 'profile' %}">
+         {% block user_info %}
+         {% if user.is_authenticated %}
+     {% if user.profile_image %}
+    <img src="{{ user.profile_image.url }}" alt="Profile Image" >
+  {% else %}
+    <img src="/static/iprofile.png" alt="Default Avatar" class="avatar">
+  {% endif %}
+{% endif %}</a>
+
+            <p>{{ username }}!</p>      
+          {% endblock %}
+          </div>
+          <ul>
+            <li class="nav-item  {% if request.resolver_match.url_name == 'extreme' %}active{% endif %} ">
+             <a href="{% url 'extreme' %}">
+                <i class="fa fa-map nav-icon">
+                 <img id="iconImage" src="/static/whitefire.png" width="24">
+                </i>
+                <span class="nav-text">Non-stopMusic</span>
+              </a>
+            </li>
+
+            <li class="nav-item  {% if request.resolver_match.url_name == 'playlists' %}active{% endif %}">
+              <a href="{% url 'playlists' %}">
+                <i class="fa fa-arrow-trend-up nav-icon">
+                  <img id="iconImage" src="/static/library.png" width="24">
+                </i>
+                <span class="nav-text">Playlists</span>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="{% url 'admin_create_playlist' %}">
+                <i class="fa fa-compact-disc nav-icon">
+                   <img id="iconImage" src="/static/music.png" width="24">
+                </i>
+                <span class="nav-text">Create Playlist</span>
+              </a>
+            </li>
+
+            <li class="nav-item  {% if request.resolver_match.url_name == 'search' %}active{% endif %}">
+              <a href="{% url 'search' %}">
+                <i class="fa fa-circle-play nav-icon">
+                  <img id="iconImage" src="/static/discover.png" width="24"></i>
+                <span class="nav-text">Discover</span>
+              </a>
+            </li>
+
+            <li class="nav-item  {% if request.resolver_match.url_name == 'favourites' %}active{% endif %}">
+              <a href="{% url 'favourites' %}">
+                <i class="fa fa-heart nav-icon">
+                   <img id="iconImage" src="/static/heart.png" width="18">
+                </i>
+                <span class="nav-text">Loved</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <ul>
+          <li class="nav-item  {% if request.resolver_match.url_name == 'musicplayer' %}active{% endif %}">
+            <a href="{% url 'musicplayer' %}">
+              <i class="fa fa-user nav-icon">
+                <img id="iconImage" src="/static/homew.png" >
+              </i>
+              <span class="nav-text">Home</span>
+            </a>
+          </li>
+
+
+          <li class="nav-item">
+            <a href="{% url 'profile' %}">
+              <i class="fa fa-user nav-icon">
+                <img id="iconImage" src="/static/iprofile.png" >
+              </i>
+              <span class="nav-text">Profile</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="{% url 'settings' %}">
+              <i class="fa fa-gear nav-icon">
+                <img id="iconImage" src="/static/win10set.png" >
+              </i>
+              <span class="nav-text">Settings</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="{% url 'logout' %}">
+              <i class="fa fa-right-from-bracket nav-icon">
+                 <img id="iconImage" src="/static/smalllogout.png">
+              </i>
+              <span class="nav-text">Logout</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <section class="content">
+        <div class="left-content">
+          <div class="slider-container">
+            {% block content %}
+            <h1>Popular Playlist</h1>
+            <div class="swiper">
+              <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                  <img
+                    src="/static/midnightmoods.jpg" />
+                  <div class="slide-overlay">
+                    <h2>Midnight Moods</h2>
+                     <a href="/genre/14/" class="playlist-box">
+                    <button>
+                      Listen Now 
+                    </button>
+                    </a>
+                  </div>
+                </div>
+                <div class="swiper-slide">
+                  <img
+                    src="/static/partystarters.jpg" />
+                  <div class="slide-overlay">
+                    <h2>Party Starters</h2>
+                    <a href="/genre/16/">
+                      <button>
+                      Listen Now <i class="fa-solid fa-circle-play"></i>
+                    </button>
+                    </a>
+                    
+                  </div>
+                </div>
+                <div class="swiper-slide">
+                  <img
+                    src="/static/relaxingtones.jpg" />
+                  <div class="slide-overlay">
+                    <h2>Relaxing Tones</h2>
+                    <a href="/genre/17/">
+                    <button>
+                      Listen Now <i class="fa-solid fa-circle-play"></i>
+                    </button>
+                    </a>
+                  </div>
+                </div>
+                <div class="swiper-slide">
+                  <img
+                    src="/static/smoothjazz.jpg" />
+                  <div class="slide-overlay">
+                    <h2>Smooth Jazz Journey</h2>
+                    <a href="/genre/18/">
+                    <button>
+                      Listen Now <i class="fa-solid fa-circle-play"></i>
+                    </button>
+                    </a>
+                  </div>
+                </div>
+                <div class="swiper-slide">
+                  <img
+                    src="/static/upliftingrhythms.jpg" />
+                  <div class="slide-overlay">
+                    <h2>Uplifting Rhythms</h2>
+                    <a href="/genre/20/">
+                    <button>
+                      Listen Now <i class="fa-solid fa-circle-play"></i>
+                    </button>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="artists">
+            <h1>Featured Artists</h1>
+            <div class="artist-container containers">
+              <a href="/genre/14/">
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/baby.jpg"
+                  alt="" /></div></a>
+                <p>Taylor Swift</p>
+              </div>
+
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/theweeknd.jpg"
+                  alt="" /></div>
+                <p>The Weeknd</p>
+              </div>
+
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/Dualipa.jpg"
+                  alt="" /></div>
+                <p>Dua Lipa</p>
+              </div>
+
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/jimin.jpg"
+                  alt="" /></div>
+                <p>Jimin</p>
+              </div>
+
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/aliciakeys.jpg"
+                  alt="" /></div>
+                <p>Alicia Keys</p>
+              </div>
+
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/maroon5.jpg"
+                  alt="" /></div>
+                <p>Maroon 5</p>
+              </div>
+
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/imaginedragons.jpg"
+                  alt="" /></div>
+                <p>Imagine Dragons</p>
+              </div>
+
+              <div class="artist">
+                <div class="artist-img-container"><img
+                  src="/static/billieellish.jpg"
+                  alt="" /></div>
+                <p>Billie Eilish</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="albums">
+            <h1>Recommended Albums</h1>
+            <div class="album-container containers">
+              <div class="album">
+                <div class="album-frame">
+                  <img
+                    src="/static/views.jpg"
+                    alt="" />
+                </div>
+                <div>
+                  <h2>Views</h2>
+                  <p>Drake</p>
+                </div>
+              </div>
+
+              <div class="album">
+                <div class="album-frame">
+                  <img
+                    src="/static/speaknow.jpg"
+                    alt="" />
+                </div>
+                <div>
+                  <h2>Speak Now</h2>
+                  <p>Taylor Swift</p>
+                </div>
+              </div>
+
+              <div class="album">
+                <div class="album-frame">
+                  <img
+                    src="/static/borntodie.jpg"
+                    alt="" />
+                </div>
+                <div>
+                  <h2>Born to Die</h2>
+                  <p>Lana Del Rey</p>
+                </div>
+              </div>
+
+              <div class="album">
+                <div class="album-frame">
+                  <img
+                    src="/static/mileycyrus.png"
+                    alt="" />
+                </div>
+                <div>
+                  <h2>Endless Summer Vacation</h2>
+                  <p>Miley Cyrus</p>
+                </div>
+              </div>
+
+              <div class="album">
+                <div class="album-frame">
+                  <img
+                    src="/static/thedarkside.png"
+                    alt="" />
+                </div>
+                <div>
+                  <h2>The Dark Side of The Moon</h2>
+                  <p>Pink Floyd</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="right-content">
+          <div class="recommended-songs">
+            <h1>Recommended Songs</h1>
+            <div class="song-container">
+                <div class="song" data-title="Blank Space" data-artist="Taylor Swift"
+              data-audio-url="/static/Blankspace.mp3"
+             data-cover-url="/static/taylor.png">
+               
+
+                <div class="song-img">
+                  <img
+                    src="/static/taylor.png"
+                    alt="" />
+                  <div class="overlay">
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Taylor Swift</h2>
+                  <p>Blank Space</p>
+                </div>
+                <span>4:33</span>
+              </div>
+               
+
+             <div class="song" data-title="One Dance" data-artist="Drake"
+              data-audio-url="/static/onedance.mp3"
+             data-cover-url="/static/drake.png">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/drake.png"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>One Dance</h2>
+                  <p>Drake</p>
+                </div>
+                <span>4:03</span>
+              </div>
+
+              <div class="song" data-title="Pawn It All" data-artist="Alicia Keys"
+              data-audio-url="/static/hello.mp3"
+             data-cover-url="/static/hello.jpg">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/hello.jpg"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Pawn It All</h2>
+                  <p>Alicia Keys</p>
+                </div>
+                <span>3:10</span>
+              </div>
+
+               <div class="song" data-title="Lose Control" data-artist="Teddy Swims"
+              data-audio-url="/static/losecontrol.mp3"
+             data-cover-url="/static/teddyswims.png">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/teddyswims.png"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Lose Control</h2>
+                  <p>Teddy Swims</p>
+                </div>
+                <span>3:30</span>
+              </div>
+
+                 <div class="song" data-title="Be The One" data-artist="Dua Lipa"
+              data-audio-url="/static/lipa.mp3"
+             data-cover-url="/static/dualipasong.jpg">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/dualipasong.jpg"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Be The One</h2>
+                  <p>Dua Lipa</p>
+                </div>
+                <span>3:24</span>
+              </div>
+
+             <div class="song" data-title="Delicate" data-artist="Taylor Swift"
+              data-audio-url="/static/delicate.mp3"
+             data-cover-url="/static/delicate.jpg">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/delicate.jpg"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Delicate</h2>
+                  <p>Taylor Swift</p>
+                </div>
+                <span>3:54</span>
+              </div>
+
+               <div class="song" data-title="Last Christmas" data-artist="Wham!"
+              data-audio-url="/static/lastchristmas.mp3"
+             data-cover-url="/static/wham.png">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/wham.png"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Last Christmas</h2>
+                  <p>Wham!</p>
+                </div>
+                <span>4:39</span>
+              </div>
+
+              <div class="song" data-title="Paradise" data-artist="Coldplay"
+              data-audio-url="/static/hello.mp3"
+             data-cover-url="/static/coldplay.jpg">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/coldplay.jpg"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Paradise</h2>
+                  <p>Coldplay</p>
+                </div>
+                <span>4:20</span>
+              </div>
+
+             <div class="song" data-title="Easy On Me" data-artist="Adele"
+              data-audio-url="/static/easyonme.mp3"
+             data-cover-url="/static/adele.jpg">
+               
+                <div class="song-img">
+                  <img
+                    src="/static/adele.jpg"
+                    alt="" />
+                  <div class="overlay">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                </div>
+                <div class="song-title">
+                  <h2>Easy On Me</h2>
+                  <p>Adele</p>
+                </div>
+                <span>3:45</span>
+              </div>
+            </div>
+          </div>
+          {% endblock %}
+        
+ <div id="global-player" class="music-player">
+  <div class="album-cover">
+    <img id="rotatingImage" src="" alt="cover" />
+    <span class="point"></span>
+  </div>
+  <div class="song-info">
+    <h2 id="songTitle">Title</h2>
+    <p id="artistName">Artist</p>
+    <input type="range" id="progress" value="0" />
+  </div>
+ <div class="controls">
+  <button class="backward" title="Previous">
+    <img class="iconImage" src="/static/backplay.png" alt="Previous">
+  </button>
+  <button class="play-pause-btn" title="Play/Pause">
+    <img class="iconImage" id="controlIcon" src="/static/playup.png" alt="Play">
+  </button>
+  <button class="forward" title="Next">
+    <img class="iconImage" src="/static/nextplay.png" alt="Next">
+  </button>
+  <button class="love-btn" id="loveBtn" title="Like">
+    <img class="iconImage" id="loveIcon" src="/static/melted.png" alt="Like">
+  </button>
+</div>
+
+  <audio id="song"></audio>
+</div>
+
+
+</section>
+    </main>
+   
+ <script>
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const song = document.getElementById("song");
+  const rotatingImage = document.getElementById("rotatingImage");
+  const songTitle = document.getElementById("songTitle");
+  const artistName = document.getElementById("artistName");
+  const controlIcon = document.getElementById("controlIcon");
+  const playPauseButton = document.querySelector(".play-pause-btn");
+  const forwardButton = document.querySelector(".forward");
+  const backwardButton = document.querySelector(".backward");
+  const progress = document.getElementById("progress");
+  const loveBtn = document.getElementById("loveBtn");
+
+  let playlist = [];
+  let currentIndex = 0;
+  let isLoved = false;
+
+  // Load saved song from localStorage
+  const saved = JSON.parse(localStorage.getItem("currentSong"));
+  if (saved) {
+    playlist = [{ 
+      audioSrc: saved.src, 
+      title: saved.title, 
+      artist: saved.artist, 
+      cover: saved.cover 
+    }];
+    currentIndex = 0;
+    loadAndPlay(playlist[0], false); // false = don't autoplay
+  }
+
+  window.playInGlobalPlayer = function (audioSrc, title, artist, cover) {
+    // Prevent duplicate entries
+    playlist = playlist.filter(p => p.audioSrc !== audioSrc);
+    playlist.unshift({ audioSrc, title, artist, cover });
+    currentIndex = 0;
+    loadAndPlay(playlist[0]);
+  };
+
+ function loadAndPlay(data, autoplay = true) {
+  song.src = data.audioSrc;
+  songTitle.textContent = data.title;
+  artistName.textContent = data.artist;
+  rotatingImage.src = data.cover;
+  song.load();
+
+  if (autoplay) {
+    song.play().then(() => {
+      controlIcon.src = "/static/pausew.png";
+      controlIcon.alt = "Pause";
+      controlIcon.classList.remove("fa-play");
+      controlIcon.classList.add("fa-pause");
+      rotatingImage.classList.add("rotating");
+    }).catch(err => {
+      console.error("Playback failed:", err);
+    });
+  }
+
+  isLoved = false;
+  loveBtn.classList.remove("active");
+
+  // Store current song
+  localStorage.setItem("currentSong", JSON.stringify({
+    src: data.audioSrc,
+    title: data.title,
+    artist: data.artist,
+    cover: data.cover
+  }));
+}
+
+function playPause() {
+  if (song.paused) {
+    song.play().then(() => {
+      controlIcon.src = "/static/pausew.png";
+      controlIcon.alt = "Pause";
+      controlIcon.classList.remove("fa-play");
+      controlIcon.classList.add("fa-pause");
+      rotatingImage.classList.add("rotating");
+    }).catch(err => {
+      console.error("Play error:", err);
+    });
+  } else {
+    song.pause();
+    controlIcon.src = "/static/playup.png";
+    controlIcon.alt = "Play";
+    controlIcon.classList.remove("fa-pause");
+    controlIcon.classList.add("fa-play");
+    rotatingImage.classList.remove("rotating");
+  }
+}
+
+playPauseButton.addEventListener("click", playPause);
+
+forwardButton.addEventListener("click", () => {
+  if (playlist.length === 0) return;
+  currentIndex = (currentIndex + 1) % playlist.length;
+  loadAndPlay(playlist[currentIndex]);
+});
+
+backwardButton.addEventListener("click", () => {
+  if (playlist.length === 0) return;
+  currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+  loadAndPlay(playlist[currentIndex]);
+});
+
+
+  loveBtn.addEventListener("click", () => {
+    isLoved = !isLoved;
+    loveBtn.classList.toggle("active");
+
+
+  const loveIcon = document.getElementById("loveIcon");
+  loveIcon.src = isLoved ? "/static/melted.png" : "/static/not melted.png";
+  loveIcon.alt = isLoved ? "Liked" : "Like";
+  });
+
+  song.addEventListener("timeupdate", () => {
+    progress.max = song.duration;
+    progress.value = song.currentTime;
+  });
+
+  progress.addEventListener("input", () => {
+    song.currentTime = progress.value;
+  });
+
+  song.addEventListener("ended", () => {
+    forwardButton.click();
+  });
+
+  // Optional: allow other elements to trigger player
+  document.querySelectorAll('.song').forEach(item => {
+    item.addEventListener('click', () => {
+      const title = item.dataset.title;
+      const artist = item.dataset.artist;
+      const audioUrl = item.dataset.audioUrl;
+      const coverUrl = item.dataset.coverUrl;
+      playInGlobalPlayer(audioUrl, title, artist, coverUrl);
+    });
+  });
+});
+
+
+
+</script>
+
+
+
+   {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>User Profile</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(120deg, #0f0f0f, #1e1e2f);
+      color: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 15px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #f0f0f0;
+      font-size: 16px;
+      transition: background 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .profile-card {
+      width: 90%;
+      max-width: 800px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 25px;
+      padding: 40px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle at center, #4a90e2, transparent 70%);
+      top: -80px;
+      right: -80px;
+      opacity: 0.3;
+      z-index: 0;
+    }
+
+    .profile-header {
+      text-align: center;
+      z-index: 1;
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    .profile-header h2 {
+      font-size: 32px;
+      color: #00ffff;
+      margin-bottom: 10px;
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #00ffff;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+      margin-bottom: 10px;
+    }
+
+    .profile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 1;
+      position: relative;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-group label {
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    .input-group input,
+    .input-group textarea {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      color: #f0f0f0;
+      font-size: 15px;
+      outline: none;
+      transition: 0.3s ease;
+    }
+
+    .input-group input:focus,
+    .input-group textarea:focus {
+      border-color: #00ffff;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+    }
+
+    .save-btn {
+      margin-top: 10px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      background: linear-gradient(135deg, #4a90e2, #00ffff);
+      color: #000;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s ease;
+      font-weight: bold;
+    }
+
+    .save-btn:hover {
+      opacity: 0.9;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .profile-card {
+        padding: 25px;
+      }
+    }
+    .staff-only-button {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: #a084dc;
+  color: white;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+}
+.staff-only-button:hover {
+  background-color: #7b65c5;
+}
+
+
+
+  </style>
+</head>
+<body>
+
+<a href="{% url 'musicplayer' %}" class="back-btn">⟵ Back</a>
+
+<div class="profile-card">
+  <div class="profile-header">
+    <img src="{{ user.profile_image.url }}" alt="Avatar" class="avatar" id="avatarPreview">
+    <h2>{{ request.user.username }}</h2>
+  </div>
+
+  <form class="profile-form">
+    <div class="input-group">
+      <label for="avatarUpload">Change Avatar</label>
+      <input type="file" id="avatarUpload" accept="image/*" onchange="previewAvatar(event)">
+    </div>
+
+    <div class="input-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" value="{{ request.user.email }}">
+    </div>
+
+    <div class="input-group">
+      <label for="bio">Bio</label>
+      <textarea rows="4" placeholder="Write something cool about you..."></textarea>
+    </div>
+
+    <button type="submit" class="save-btn">💾 Save Profile</button>
+  </form>
+</div>
+{% if request.user.is_authenticated and request.user.is_staff %}
+  <a href="{% url 'admin_modify' %}" class="staff-only-button">Admin Panel</a>
+{% endif %}
+
+<script>
+  function previewAvatar(event) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      document.getElementById('avatarPreview').src = reader.result;
+    };
+    reader.readAsDataURL(event.target.files[0]);
+  }
+function toggleMenu() {
+  const menu = document.querySelector('.radial-menu');
+  const btn = document.querySelector('.menu-btn');
+  menu.classList.toggle('open');
+  btn.classList.toggle('active');
+}
+
+
+</script>
+
+</body>
+</html>

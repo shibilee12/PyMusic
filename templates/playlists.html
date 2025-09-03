@@ -1,0 +1,368 @@
+{% extends 'advancdplay.html' %}
+{% load static %}
+{% block title %}Playlists{% endblock %}
+
+{% block content %}
+<style>
+  .sidebar-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 10px auto;
+  display: block;
+}
+
+/* Your CSS unchanged */
+/* --- Global Music Player Styles --- */
+#rotatingImage {
+  width: 120px;
+  height: 100px;
+  border-radius: 6px;
+  animation: rotate 10s linear infinite;
+  object-fit: cover;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+#left-content {
+  padding: 40px 20px 20px;
+}
+
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.genre-card {
+  height: 140px;
+  border-radius: 18px;
+  padding: 20px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  background: linear-gradient(135deg, #ff6ec4, #7873f5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+/* Animated gradient glow */
+.genre-card:hover {
+  transform: scale(1.05) rotateZ(1deg);
+  background: linear-gradient(-45deg, #ff6ec4, #7873f5, #43cea2, #185a9d);
+  background-size: 400% 400%;
+  animation: genreGlow 8s ease infinite;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes genreGlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Glossy swirl overlay */
+.genre-card::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -60%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+  transform: rotate(30deg);
+  transition: 0.6s ease;
+  pointer-events: none;
+}
+
+.genre-card:hover::before {
+  top: -20%;
+  left: -20%;
+}
+
+/* Pulse animation on active */
+.genre-card.active {
+  animation: pulse 1.5s infinite;
+  border: 2px solid white;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6); }
+  70% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+
+.playlist-card { background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); padding: 15px; transition: all 0.3s ease; }
+.playlist-card:hover { transform: translateY(-5px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+
+h2{
+  margin-bottom: 24px;
+}
+.song-list {
+  align-items: center;
+}
+
+.song-item {
+  display: grid;
+  grid-template-columns: 26% auto 10%;
+  align-items: center;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.song-item img {
+  position: relative;
+  width: 60px;
+  aspect-ratio: 4/3;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 2px solid rgba(159, 160, 168, 0.5);
+  box-shadow: rgba(221, 221, 221, 0.3) 0px 6px 18px -3px,
+              rgba(221, 221, 221, 0.2) 0px -3px 0px inset;
+}
+
+/* Optional overlay like the original .overlay — not in your HTML, but can be added later */
+.song-item img:hover {
+  outline: 2px solid rgba(169, 150, 253, 0.6);
+}
+
+.song-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.song-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.song-artist {
+  font-size: 0.8rem;
+  font-weight: 300;
+  opacity: 0.8;
+}
+
+.song-duration {
+  font-size: 0.8rem;
+  font-weight: 300;
+}
+
+/* Like button style (optional polish) */
+.like-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  transition: transform 0.2s ease;
+}
+
+.like-btn:hover {
+  transform: scale(1.2);
+}
+
+.like-btn.liked {
+  color: red;
+}
+
+</style>
+
+
+<h2 class="text-2xl font-bold mb-4">Playlists</h2>
+<div class="genre-grid">
+  <!-- Example for "All" genre -->
+  <div class="genre-card {% if not selected_genre_id %}active{% endif %}"
+       data-href="{% url 'playlists' %}">
+    All
+  </div>
+
+  <!-- Example for each genre -->
+  {% for genre in genres %}
+    <div class="genre-card {% if genre.id == selected_genre_id %}active{% endif %}"
+         style="position: relative;"
+         data-href="{% url 'playlists' %}?genre={{ genre.id }}">
+      
+      {{ genre.name }}
+      
+      <button class="like-genre-btn"
+              data-genre-id="{{ genre.id }}"
+              style="position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 20px; color: white; cursor: pointer;"
+              aria-pressed="{% if genre.id in liked_genre_ids %}true{% else %}false{% endif %}">
+        {% if genre.id in liked_genre_ids %}❤️{% else %}🤍{% endif %}
+      </button>
+    </div>
+  {% endfor %}
+
+  <!-- ✅ Include user-created playlists -->
+  {% for playlist in user_playlists %}
+    <div class="genre-card"
+         style="background: linear-gradient(135deg, #36D1DC, #5B86E5);"
+         data-href="{% url 'playlists' %}?playlist={{ playlist.id }}">
+      {{ playlist.name }} <span style="font-size: 14px;">(Playlist)</span>
+    </div>
+  {% endfor %}
+</div>
+
+
+
+<h2 class="text-xl font-semibold mb-4">Songs</h2>
+<div class="song-list">
+  {% for song in songs %}
+    <div class="song-item" data-song-id="{{ song.id }}" onclick="playInGlobalPlayer(
+      '{{ song.audio_file.url }}',
+      '{{ song.title|escapejs }}',
+      '{{ song.artist|escapejs }}',
+      '{{ song.cover_image.url }}',
+      '{{ song.id }}'
+    )">
+      <img src="{{ song.cover_image.url|default_if_none:'/static/img/default_cover.jpg' }}" alt="{{ song.title }}">
+      <div class="song-info">
+        <div class="song-title">{{ song.title }}</div>
+        <div class="song-artist">{{ song.artist }}</div>
+        <div class="song-duration">{{ song.duration }}</div>
+      </div>
+      <button class="like-btn {% if user in song.liked_by.all %}liked{% endif %}" aria-pressed="{% if user in song.liked_by.all %}true{% else %}false{% endif %}">
+        {% if user in song.liked_by.all %}❤️{% else %}🤍{% endif %}
+      </button>
+    </div>
+  {% empty %}
+    <p>No songs found for this playlist.</p>
+  {% endfor %}
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const csrftoken = '{{ csrf_token }}';
+
+    // ✅ Global Music Player Handler
+    window.playInGlobalPlayer = function(audioUrl, title, artist, coverUrl, songId) {
+        const song = document.getElementById("song");
+        const rotatingImage = document.getElementById("rotatingImage");
+        const songTitle = document.querySelector(".music-player h2");
+        const songArtist = document.querySelector(".music-player p");
+        const controlIcon = document.getElementById("controlIcon");
+
+        const currentId = song.getAttribute("data-current-id");
+
+        if (currentId === songId) {
+            if (song.paused) {
+                song.play();
+                rotatingImage.classList.add("rotating");
+                controlIcon.classList.replace("fa-play", "fa-pause");
+            } else {
+                song.pause();
+                rotatingImage.classList.remove("rotating");
+                controlIcon.classList.replace("fa-pause", "fa-play");
+            }
+        } else {
+            song.src = audioUrl;
+            songTitle.textContent = title;
+            songArtist.textContent = artist;
+            rotatingImage.src = coverUrl;
+            song.setAttribute("data-current-id", songId);
+
+            song.play();
+            rotatingImage.classList.add("rotating");
+            controlIcon.classList.replace("fa-play", "fa-pause");
+        }
+
+        document.querySelectorAll(".song-item").forEach(item => item.classList.remove("active"));
+        const activeItem = document.querySelector(`[data-song-id='${songId}']`);
+        if (activeItem) activeItem.classList.add("active");
+    };
+
+    // ✅ Song Like Button via AJAX
+    document.querySelectorAll('.like-btn').forEach(button => {
+        button.addEventListener('click', e => {
+            e.stopPropagation();
+            const songDiv = button.closest('.song-item');
+            const songId = songDiv.getAttribute('data-song-id');
+            button.disabled = true;
+
+            fetch(`/toggle_like_song/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `song_id=${songId}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    button.dataset.liked = data.liked;
+                    button.textContent = data.liked ? '❤️' : '🤍';
+                    button.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+                    button.classList.toggle('liked', data.liked);
+                } else {
+                    alert(data.message || 'Failed to toggle like');
+                }
+            })
+            .catch(() => alert('Error toggling like'))
+            .finally(() => button.disabled = false);
+        });
+    });
+
+    // ✅ Genre Like Button via AJAX
+    document.querySelectorAll('.like-genre-btn').forEach(button => {
+    button.addEventListener('click', function (e) {
+        e.stopPropagation();  // Prevent genre-card click
+        const genreId = this.dataset.genreId;
+
+        button.disabled = true;
+
+        fetch("{% url 'toggle_like_genre' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `genre_id=${genreId}`
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network error');
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                this.textContent = data.liked ? '❤️' : '🤍';
+                this.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Check console for details.');
+        })
+        .finally(() => {
+            button.disabled = false;
+        });
+    });
+});
+
+
+    // ✅ Genre Card Click Navigation (without interfering with like button)
+    document.querySelectorAll('.genre-card').forEach(card => {
+        card.addEventListener('click', function () {
+            const href = this.getAttribute('data-href');
+            if (href) window.location.href = href;
+        });
+    });
+});
+</script>
+
+
+{% endblock %}
